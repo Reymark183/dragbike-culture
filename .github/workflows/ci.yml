@@ -1,0 +1,63 @@
+
+name: Dragbike Culture CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  website-check:
+    name: Website Quality Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: node --check script.js
+
+      - name: Check required website files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+
+          required = [
+              "index.html",
+              "about.html",
+              "bikes.html",
+              "gallery.html",
+              "culture.html",
+              "contact.html",
+              "style.css",
+              "script.js",
+              "images"
+          ]
+
+          missing = [
+              item for item in required
+              if not Path(item).exists()
+          ]
+
+          if missing:
+              print("Missing files:", missing)
+              sys.exit(1)
+
+          print("All required website files exist.")
+          PY
+
+      - name: CI completed
+        run: echo "Dragbike Culture CI passed!"
